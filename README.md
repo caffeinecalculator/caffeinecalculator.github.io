@@ -1,66 +1,56 @@
 # Caffeine Calculator
 
-A web app that tracks caffeine intake and shows how it breaks down in your body over time.
+Track your caffeine and see how much is in your system now, and how much will still be there at bedtime.
 
-## 🚀 Live Demo
+Live: https://caffeinecalculator.github.io
 
-Visit: https://caffeinecalculator.github.io
+## Features
 
-## 📱 Features
+- **Now, today and bedtime at a glance.** Current level, today's total against your daily limit, and a projection for bedtime.
+- **Sleep tips.** Tells you when you'll drop below your sleep level and the latest time for another coffee.
+- **Timeline chart.** 24 or 48 hours, with now and bedtime marked. Drag or hover to read any point.
+- **50+ drinks** across coffee, tea, energy drinks, soft drinks and more, plus search. Every amount can be edited before adding.
+- **My drinks.** Save custom drinks. Recent drinks appear as one-tap quick adds.
+- **Edit and delete** any entry, with undo.
+- **Last 7 days** totals and history.
+- **Settings.** Bedtime, daily limit (400 mg or 200 mg for pregnancy), sleep level, caffeine half-life, 12/24 h clock.
+- **Backup.** Export and import your data as JSON.
+- **Works offline** and can be added to your home screen. Light and dark mode.
+- **Private.** Data stays in your browser's local storage. No tracking, no external requests.
 
-### What It Does
-- **Drink Database** - Caffeine data from Starbucks, Costa, Dunkin', Monster, Red Bull, and more
-- **Metabolism Tracking** - Shows how caffeine leaves your system using the 5-hour half-life rule
-- **Timeline Chart** - 36-hour graph showing caffeine levels from all your drinks
-- **Sleep Calculator** - Tells you how much caffeine will be in your system at bedtime
-- **Custom Drinks** - Add any drink by entering the caffeine amount manually
+## How it works
 
-### Safety Warnings
-- **Color-coded Levels**:
-  - 🟢 **Green**: Very safe (≤200mg daily, ≤25mg at sleep)
-  - 🔵 **Blue**: Safe (≤300mg daily, ≤50mg at sleep)
-  - 🟠 **Orange**: Warning (≤400mg daily, ≤100mg at sleep)
-  - 🔴 **Red**: Danger (>400mg daily, >100mg at sleep)
-- Warnings based on FDA's 400mg daily limit
-- Sleep warnings when you have too much caffeine before bed
+Each drink is absorbed over roughly 45 minutes and then cleared exponentially:
 
-### Interface
-- **Works on Mobile** - Responsive design for phones and tablets
-- **Saves Your Data** - Remembers your drinks even after closing the browser
-- **Auto-Updates** - Refreshes every minute to show current levels
-- **Interactive Chart** - Click legend items to show/hide specific drinks
-
-## 🔬 How It Works
-
-The calculator uses caffeine's 5-hour half-life - meaning half the caffeine is gone every 5 hours:
 ```
-Remaining = Initial × 0.5^(hours_elapsed / 5)
+amount(t) = dose × ka / (ka − ke) × (e^(−ke·t) − e^(−ka·t))
+ke = ln 2 / half-life    ka = 5 per hour
 ```
 
-### Keep in Mind
-- Everyone metabolizes caffeine differently (3-7 hour range)
-- Doesn't account for body weight or tolerance
-- Assumes instant absorption (actually takes 30-120 minutes)
+The total is the sum over all drinks. Half-life defaults to 5 hours and can be changed in settings (2 to 10 hours).
 
-## 💻 Usage
+It's a rough model and not medical advice. Weight, genetics, pregnancy, medication, smoking and liver function all affect how fast you clear caffeine.
 
-### Online
-Just visit the GitHub Pages URL - nothing to install.
+## Run locally
 
-### Run Locally
-1. Clone the repo:
-   ```bash
-   git clone https://github.com/caffeinecalculator/caffeinecalculator.github.io.git
-   ```
-2. Open `index.html` in your browser
+No build step and no dependencies.
 
-## 🛠️ Tech Stack
+```bash
+git clone https://github.com/caffeinecalculator/caffeinecalculator.github.io.git
+cd caffeinecalculator.github.io
+python3 -m http.server 8000
+```
 
-- Plain HTML/CSS/JavaScript - no framework needed
-- Chart.js for the graphs (loaded from CDN)
-- localStorage for saving data
-- Works in all modern browsers
+Then open http://localhost:8000. Opening `index.html` directly also works, but the offline service worker only runs over http(s).
 
-## 📄 License
+## Files
 
-GNU GPL v3 - free software that stays free. See [LICENSE](LICENSE) for details.
+- `index.html` markup
+- `styles.css` styles
+- `app.js` app logic, drink list and chart
+- `sw.js` offline cache
+- `manifest.webmanifest`, `icon*.png`, `icon.svg` install metadata and icons
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).

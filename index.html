@@ -1,1188 +1,261 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Caffeine Intake Calculator</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            --card-bg: rgba(255, 255, 255, 0.95);
-            --text-primary: #2d3748;
-            --text-secondary: #4a5568;
-            --border-color: #e2e8f0;
-            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            --shadow-hover: 0 15px 40px rgba(0, 0, 0, 0.15);
-            --border-radius: 12px;
-            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            --safe-green: #48bb78;
-            --safe-blue: #4299e1;
-            --warning-orange: #ed8936;
-            --danger-red: #f56565;
-        }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: var(--primary-gradient);
-            min-height: 100vh;
-            color: var(--text-primary);
-            line-height: 1.6;
-            font-size: 16px;
-        }
-
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
-        .header {
-            text-align: center;
-            color: white;
-            margin-bottom: 30px;
-            padding: 20px 0;
-        }
-
-        .header h1 {
-            font-size: 2.5rem;
-            font-weight: 700;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
-        .header p {
-            font-size: 1.1rem;
-            opacity: 0.95;
-        }
-
-        .main-grid {
-            display: grid;
-            grid-template-columns: 350px 1fr;
-            gap: 25px;
-            align-items: start;
-        }
-
-        .card {
-            background: var(--card-bg);
-            border-radius: var(--border-radius);
-            padding: 25px;
-            box-shadow: var(--shadow);
-            transition: var(--transition);
-            backdrop-filter: blur(10px);
-        }
-
-        .card:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-hover);
-        }
-
-        .card-title {
-            font-size: 1.3rem;
-            font-weight: 600;
-            margin-bottom: 20px;
-            color: var(--text-primary);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .form-group {
-            margin-bottom: 18px;
-        }
-
-        label {
-            display: block;
-            font-weight: 500;
-            margin-bottom: 8px;
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-        }
-
-        select, input {
-            width: 100%;
-            padding: 10px 12px;
-            border: 2px solid var(--border-color);
-            border-radius: 8px;
-            font-size: 16px;
-            transition: var(--transition);
-            background: white;
-            font-family: inherit;
-            min-height: 44px;
-        }
-
-        select:focus, input:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-
-        .time-selectors {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        .btn {
-            padding: 12px 24px;
-            border: none;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition);
-            font-size: 1rem;
-            min-height: 44px;
-            width: 100%;
-        }
-
-        .btn-primary {
-            background: var(--primary-gradient);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
-        }
-
-        .btn-secondary {
-            background: #e2e8f0;
-            color: var(--text-primary);
-        }
-
-        .btn-secondary:hover {
-            background: #cbd5e0;
-        }
-
-        .btn-danger {
-            background: var(--danger-red);
-            color: white;
-            padding: 8px 16px;
-            font-size: 0.9rem;
-        }
-
-        .btn-danger:hover {
-            background: #e53e3e;
-        }
-
-        .button-group {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 20px;
-        }
-
-        .results-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .result-card {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            text-align: center;
-            border: 2px solid transparent;
-            transition: var(--transition);
-        }
-
-        .result-card.safe-green {
-            border-color: var(--safe-green);
-            background: linear-gradient(135deg, rgba(72, 187, 120, 0.1), rgba(72, 187, 120, 0.05));
-        }
-
-        .result-card.safe-blue {
-            border-color: var(--safe-blue);
-            background: linear-gradient(135deg, rgba(66, 153, 225, 0.1), rgba(66, 153, 225, 0.05));
-        }
-
-        .result-card.warning-orange {
-            border-color: var(--warning-orange);
-            background: linear-gradient(135deg, rgba(237, 137, 54, 0.1), rgba(237, 137, 54, 0.05));
-        }
-
-        .result-card.danger-red {
-            border-color: var(--danger-red);
-            background: linear-gradient(135deg, rgba(245, 101, 101, 0.1), rgba(245, 101, 101, 0.05));
-        }
-
-        .result-label {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            margin-bottom: 5px;
-            font-weight: 500;
-        }
-
-        .result-value {
-            font-size: 2rem;
-            font-weight: 700;
-            margin-bottom: 5px;
-        }
-
-        .result-unit {
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-        }
-
-        .warning-message {
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            font-size: 0.95rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .warning-info {
-            background: linear-gradient(135deg, rgba(66, 153, 225, 0.1), rgba(66, 153, 225, 0.05));
-            border-left: 4px solid var(--safe-blue);
-            color: #2c5282;
-        }
-
-        .warning-caution {
-            background: linear-gradient(135deg, rgba(237, 137, 54, 0.1), rgba(237, 137, 54, 0.05));
-            border-left: 4px solid var(--warning-orange);
-            color: #c05621;
-        }
-
-        .warning-alert {
-            background: linear-gradient(135deg, rgba(245, 101, 101, 0.1), rgba(245, 101, 101, 0.05));
-            border-left: 4px solid var(--danger-red);
-            color: #c53030;
-        }
-
-        .chart-container {
-            position: relative;
-            height: 400px;
-            margin-bottom: 20px;
-        }
-
-        .custom-legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15px;
-            margin-bottom: 20px;
-            padding: 15px;
-            background: #f7fafc;
-            border-radius: 8px;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-            padding: 5px 10px;
-            border-radius: 6px;
-            transition: var(--transition);
-            font-size: 0.9rem;
-        }
-
-        .legend-item:hover {
-            background: white;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-        }
-
-        .legend-item.hidden {
-            opacity: 0.4;
-        }
-
-        .legend-color {
-            width: 20px;
-            height: 3px;
-            border-radius: 2px;
-        }
-
-        .drink-history {
-            max-height: 400px;
-            overflow-y: auto;
-        }
-
-        .drink-item {
-            background: #f7fafc;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            transition: var(--transition);
-        }
-
-        .drink-item:hover {
-            background: #edf2f7;
-            transform: translateX(5px);
-        }
-
-        .drink-info {
-            flex: 1;
-        }
-
-        .drink-name {
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-bottom: 3px;
-        }
-
-        .drink-details {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        @media (max-width: 768px) {
-            .header h1 {
-                font-size: 1.8rem;
-            }
-
-            .header p {
-                font-size: 1rem;
-            }
-
-            .main-grid {
-                grid-template-columns: 1fr;
-                gap: 20px;
-            }
-
-            .results-grid {
-                grid-template-columns: 1fr;
-                gap: 10px;
-            }
-
-            .result-value {
-                font-size: 1.5rem;
-            }
-
-            .card {
-                padding: 20px;
-            }
-
-            .card-title {
-                font-size: 1.1rem;
-            }
-
-            .chart-container {
-                height: 250px;
-            }
-
-            .button-group {
-                grid-template-columns: 1fr;
-            }
-
-            .drink-item {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 10px;
-            }
-
-            .btn-danger {
-                width: 100%;
-            }
-
-            .custom-legend {
-                padding: 10px;
-                gap: 10px;
-            }
-
-            .legend-item {
-                font-size: 0.8rem;
-                padding: 3px 8px;
-            }
-        }
-
-        @media (max-width: 375px) {
-            .container {
-                padding: 15px;
-            }
-
-            .header h1 {
-                font-size: 1.5rem;
-            }
-
-            .card {
-                padding: 15px;
-            }
-
-            .result-value {
-                font-size: 1.3rem;
-            }
-        }
-
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: #f1f1f1;
-            border-radius: 10px;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e0;
-            border-radius: 10px;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: #a0aec0;
-        }
-
-        .loading {
-            opacity: 0.6;
-            pointer-events: none;
-        }
-
-        @keyframes pulse {
-            0% { opacity: 1; }
-            50% { opacity: 0.5; }
-            100% { opacity: 1; }
-        }
-
-        .updating {
-            animation: pulse 1s ease-in-out;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Caffeine Calculator</title>
+  <meta name="description" content="Track your caffeine, see how much is in your system right now and how much will be left at bedtime.">
+  <meta name="theme-color" content="#faf7f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17120f" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Caffeine">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>☕ Caffeine Intake Calculator</h1>
-            <p>Track your caffeine consumption and monitor its effects throughout the day</p>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icon.svg" alt="" width="28" height="28">
+      <span>Caffeine Calculator</span>
+    </div>
+    <button class="icon-btn" id="openSettings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6a.5.5 0 0 0 .1-.6l-1.9-3.3a.5.5 0 0 0-.6-.2l-2.4 1a7.3 7.3 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-3.8a.5.5 0 0 0-.5.4L9.3 5.3a7.3 7.3 0 0 0-1.7 1l-2.4-1a.5.5 0 0 0-.6.2L2.7 8.8a.5.5 0 0 0 .1.6L4.8 11a7.5 7.5 0 0 0 0 2l-2 1.6a.5.5 0 0 0-.1.6l1.9 3.3c.1.2.4.3.6.2l2.4-1a7.3 7.3 0 0 0 1.7 1l.4 2.6c0 .2.2.4.5.4h3.8c.3 0 .5-.2.5-.4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.4 1c.2.1.5 0 .6-.2l1.9-3.3a.5.5 0 0 0-.1-.6L19.4 13ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg>
+    </button>
+  </header>
+
+  <main class="layout">
+    <div class="col">
+      <section class="card hero" aria-labelledby="nowLabel">
+        <p class="eyebrow" id="nowLabel">In your system now</p>
+        <p class="big" aria-live="polite"><span id="nowMg">0</span><span class="unit">mg</span></p>
+        <p class="trend" id="trend">Nothing logged yet. Add a drink to get started.</p>
+
+        <div class="stats">
+          <div class="stat">
+            <p class="stat-label">Today</p>
+            <p class="stat-value"><span id="todayMg">0</span> <span class="muted">/ <span id="limitMg">400</span> mg</span></p>
+            <div class="bar" role="progressbar" aria-label="Today's caffeine against your daily limit" aria-valuemin="0" id="todayBar"><span></span></div>
+          </div>
+          <div class="stat">
+            <p class="stat-label">At bedtime <span class="muted" id="bedLabel"></span></p>
+            <p class="stat-value"><span id="bedMg">0</span> <span class="muted">mg</span> <span class="chip" id="bedChip"></span></p>
+            <p class="stat-sub" id="clearBy"></p>
+          </div>
         </div>
+        <p class="tip" id="cutoff"></p>
+        <button class="btn primary wide" id="openAdd">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
+          Add a drink
+        </button>
+      </section>
 
-        <div class="main-grid">
-            <div class="sidebar">
-                <div class="card">
-                    <h2 class="card-title">📝 Add Caffeine</h2>
-                    
-                    <div class="form-group">
-                        <label for="drinkSelect">Select Drink</label>
-                        <select id="drinkSelect">
-                            <optgroup label="Coffee - Starbucks">
-                                <option value="310">Starbucks Pike Place Roast - Grande (16 oz) - 310mg</option>
-                                <option value="260">Starbucks Blonde Roast - Grande (16 oz) - 260mg</option>
-                                <option value="150">Starbucks Americano - Grande (16 oz) - 150mg</option>
-                                <option value="150">Starbucks Latte - Grande (16 oz) - 150mg</option>
-                                <option value="150">Starbucks Cappuccino - Grande (16 oz) - 150mg</option>
-                                <option value="75">Starbucks Espresso Shot - Single - 75mg</option>
-                            </optgroup>
-                            <optgroup label="Coffee - Costa Coffee">
-                                <option value="277">Costa Americano - Medium - 277mg</option>
-                                <option value="277">Costa Latte - Medium - 277mg</option>
-                                <option value="277">Costa Cappuccino - Medium - 277mg</option>
-                                <option value="185">Costa Flat White - Medium - 185mg</option>
-                            </optgroup>
-                            <optgroup label="Coffee - Dunkin'">
-                                <option value="210">Dunkin' Coffee - Medium (14 oz) - 210mg</option>
-                                <option value="180">Dunkin' Americano - Medium - 180mg</option>
-                                <option value="166">Dunkin' Latte - Medium - 166mg</option>
-                            </optgroup>
-                            <optgroup label="Coffee - Generic">
-                                <option value="95">Brewed Coffee - 8 oz - 95mg</option>
-                                <option value="63">Espresso - 1 oz - 63mg</option>
-                                <option value="47">Instant Coffee - 8 oz - 47mg</option>
-                                <option value="2">Decaf Coffee - 8 oz - 2mg</option>
-                            </optgroup>
-                            <optgroup label="Energy Drinks">
-                                <option value="300">Bang Energy - 16 oz - 300mg</option>
-                                <option value="300">Reign Total Body Fuel - 16 oz - 300mg</option>
-                                <option value="160">Monster Energy - 16 oz - 160mg</option>
-                                <option value="160">Rockstar Energy - 16 oz - 160mg</option>
-                                <option value="80">Red Bull - 8.4 oz - 80mg</option>
-                                <option value="200">5-hour Energy - 2 oz - 200mg</option>
-                                <option value="242">Monster Ultra - 16 oz - 142mg</option>
-                            </optgroup>
-                            <optgroup label="Tea">
-                                <option value="47">Black Tea - 8 oz - 47mg</option>
-                                <option value="28">Green Tea - 8 oz - 28mg</option>
-                                <option value="25">White Tea - 8 oz - 25mg</option>
-                                <option value="70">Matcha - 8 oz - 70mg</option>
-                                <option value="50">Chai Latte - 8 oz - 50mg</option>
-                                <option value="40">Iced Tea - 8 oz - 40mg</option>
-                            </optgroup>
-                            <optgroup label="Soft Drinks">
-                                <option value="34">Coca-Cola - 12 oz - 34mg</option>
-                                <option value="46">Diet Coke - 12 oz - 46mg</option>
-                                <option value="38">Pepsi - 12 oz - 38mg</option>
-                                <option value="36">Diet Pepsi - 12 oz - 36mg</option>
-                                <option value="54">Mountain Dew - 12 oz - 54mg</option>
-                                <option value="41">Dr Pepper - 12 oz - 41mg</option>
-                            </optgroup>
-                            <optgroup label="Other">
-                                <option value="200">Caffeine Pill - 200mg</option>
-                                <option value="100">Dark Chocolate - 1 oz - 12mg</option>
-                                <option value="custom">Custom Amount</option>
-                            </optgroup>
-                        </select>
-                    </div>
+      <section class="card" id="quickCard" hidden aria-labelledby="quickTitle">
+        <h2 id="quickTitle">Quick add</h2>
+        <p class="muted small">One tap logs it now.</p>
+        <div class="quick" id="quick"></div>
+      </section>
 
-                    <div class="form-group hidden" id="customAmountGroup">
-                        <label for="customAmount">Caffeine Amount (mg)</label>
-                        <input type="number" id="customAmount" min="0" max="1000" placeholder="Enter caffeine in mg">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="quantity">Quantity</label>
-                        <select id="quantity">
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
-                            <option value="4">4</option>
-                            <option value="5">5</option>
-                            <option value="6">6</option>
-                            <option value="7">7</option>
-                            <option value="8">8</option>
-                            <option value="9">9</option>
-                            <option value="10">10</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Consumption Time</label>
-                        <div class="time-selectors">
-                            <select id="consumptionDay">
-                                <option value="today">Today</option>
-                                <option value="tomorrow">Tomorrow</option>
-                            </select>
-                            <select id="consumptionTime">
-                                <option value="00:00">12:00 AM</option>
-                                <option value="01:00">1:00 AM</option>
-                                <option value="02:00">2:00 AM</option>
-                                <option value="03:00">3:00 AM</option>
-                                <option value="04:00">4:00 AM</option>
-                                <option value="05:00">5:00 AM</option>
-                                <option value="06:00">6:00 AM</option>
-                                <option value="07:00">7:00 AM</option>
-                                <option value="08:00">8:00 AM</option>
-                                <option value="09:00">9:00 AM</option>
-                                <option value="10:00">10:00 AM</option>
-                                <option value="11:00">11:00 AM</option>
-                                <option value="12:00">12:00 PM</option>
-                                <option value="13:00">1:00 PM</option>
-                                <option value="14:00">2:00 PM</option>
-                                <option value="15:00">3:00 PM</option>
-                                <option value="16:00">4:00 PM</option>
-                                <option value="17:00">5:00 PM</option>
-                                <option value="18:00">6:00 PM</option>
-                                <option value="19:00">7:00 PM</option>
-                                <option value="20:00">8:00 PM</option>
-                                <option value="21:00">9:00 PM</option>
-                                <option value="22:00">10:00 PM</option>
-                                <option value="23:00">11:00 PM</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="sleepTime">Sleep Time Tonight</label>
-                        <select id="sleepTime">
-                            <option value="20:00">8:00 PM</option>
-                            <option value="21:00">9:00 PM</option>
-                            <option value="22:00">10:00 PM</option>
-                            <option value="23:00">11:00 PM</option>
-                            <option value="00:00">12:00 AM</option>
-                            <option value="01:00">1:00 AM</option>
-                            <option value="02:00">2:00 AM</option>
-                        </select>
-                    </div>
-
-                    <div class="button-group">
-                        <button class="btn btn-primary" id="addDrink">Add Drink</button>
-                        <button class="btn btn-secondary" id="resetCalculator">Reset Calculator</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="main-content">
-                <div class="card">
-                    <h2 class="card-title">📊 Results Summary</h2>
-                    
-                    <div class="results-grid">
-                        <div class="result-card" id="totalCard">
-                            <div class="result-label">Total Consumed Today</div>
-                            <div class="result-value" id="totalConsumed">0</div>
-                            <div class="result-unit">mg caffeine</div>
-                        </div>
-                        <div class="result-card" id="currentCard">
-                            <div class="result-label">Remaining Now</div>
-                            <div class="result-value" id="currentCaffeine">0</div>
-                            <div class="result-unit">mg in system</div>
-                        </div>
-                        <div class="result-card" id="sleepCard">
-                            <div class="result-label">At Sleep Time</div>
-                            <div class="result-value" id="sleepCaffeine">0</div>
-                            <div class="result-unit">mg projected</div>
-                        </div>
-                    </div>
-
-                    <div class="warning-message warning-info" id="warningMessage">
-                        <span>💡</span>
-                        <span>You're within safe caffeine limits. The FDA recommends up to 400mg per day for healthy adults.</span>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <h2 class="card-title">📈 Caffeine Timeline</h2>
-                    
-                    <div class="chart-container">
-                        <canvas id="caffeineChart"></canvas>
-                    </div>
-
-                    <div class="custom-legend" id="customLegend"></div>
-                </div>
-
-                <div class="card">
-                    <h2 class="card-title">📝 Drink History</h2>
-                    
-                    <div class="drink-history" id="drinkHistory">
-                        <p style="color: #a0aec0; text-align: center; padding: 20px;">No drinks added yet. Add your first drink to start tracking!</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+      <div id="historySlotA"></div>
     </div>
 
-    <script>
-        class CaffeineCalculator {
-            constructor() {
-                this.drinks = [];
-                this.chart = null;
-                this.updateInterval = null;
-                this.hiddenDatasets = new Set();
-                this.init();
-            }
+    <div class="col">
+      <section class="card" aria-labelledby="chartTitle">
+        <div class="card-head">
+          <h2 id="chartTitle">Timeline</h2>
+          <div class="seg" role="group" aria-label="Chart range">
+            <button data-range="24" aria-pressed="true">24 h</button>
+            <button data-range="48" aria-pressed="false">48 h</button>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chartWrap">
+          <svg id="chart" role="img" aria-label="Caffeine level over time"></svg>
+          <div class="chart-tip" id="chartTip" hidden></div>
+        </div>
+        <div class="legend">
+          <span><i class="lg-area"></i>Caffeine in system</span>
+          <span><i class="lg-thr"></i><span id="thrLegend">Sleep level (50 mg)</span></span>
+          <span><i class="lg-now"></i>Now</span>
+          <span><i class="lg-bed"></i>Bedtime</span>
+        </div>
+      </section>
 
-            init() {
-                this.loadFromStorage();
-                this.setupEventListeners();
-                this.updateResults();
-                this.updateChart();
-                this.renderDrinkHistory();
-                this.startAutoUpdate();
-                this.setDefaultTimes();
-            }
+      <section class="card" aria-labelledby="logTitle">
+        <div class="card-head">
+          <h2 id="logTitle">Today's drinks</h2>
+          <span class="muted small" id="logCount"></span>
+        </div>
+        <ul class="log" id="log"></ul>
+        <p class="empty" id="logEmpty">No drinks today yet.</p>
+      </section>
 
-            setDefaultTimes() {
-                const now = new Date();
-                const currentHour = now.getHours();
-                document.getElementById('consumptionTime').value = `${currentHour.toString().padStart(2, '0')}:00`;
-                document.getElementById('sleepTime').value = '23:00';
-            }
+      <div id="historySlotB">
+        <section class="card" id="historyCard" aria-labelledby="historyTitle">
+          <div class="card-head">
+            <h2 id="historyTitle">Last 7 days</h2>
+            <span class="muted small" id="weekAvg"></span>
+          </div>
+          <div class="week" id="week"></div>
+          <div id="days"></div>
+        </section>
+      </div>
+    </div>
+  </main>
 
-            setupEventListeners() {
-                document.getElementById('drinkSelect').addEventListener('change', (e) => {
-                    const customGroup = document.getElementById('customAmountGroup');
-                    if (e.target.value === 'custom') {
-                        customGroup.classList.remove('hidden');
-                    } else {
-                        customGroup.classList.add('hidden');
-                    }
-                });
 
-                document.getElementById('addDrink').addEventListener('click', () => this.addDrink());
-                document.getElementById('resetCalculator').addEventListener('click', () => this.reset());
-                document.getElementById('sleepTime').addEventListener('change', () => {
-                    this.saveToStorage();
-                    this.updateResults();
-                });
-            }
+  <footer class="foot">
+    <p>Estimates only, not medical advice. Everyone processes caffeine differently. Pregnant or breastfeeding? The NHS advises no more than 200 mg a day.</p>
+    <p><a href="#" id="openAbout">How this works</a></p>
+  </footer>
 
-            addDrink() {
-                const drinkSelect = document.getElementById('drinkSelect');
-                const quantitySelect = document.getElementById('quantity');
-                const daySelect = document.getElementById('consumptionDay');
-                const timeSelect = document.getElementById('consumptionTime');
-                
-                let caffeineAmount = 0;
-                let drinkName = '';
-                
-                if (drinkSelect.value === 'custom') {
-                    const customInput = document.getElementById('customAmount');
-                    caffeineAmount = parseInt(customInput.value) || 0;
-                    drinkName = `Custom (${caffeineAmount}mg)`;
-                    
-                    if (caffeineAmount <= 0) {
-                        alert('Please enter a valid caffeine amount');
-                        return;
-                    }
-                } else {
-                    caffeineAmount = parseInt(drinkSelect.value);
-                    drinkName = drinkSelect.options[drinkSelect.selectedIndex].text.split(' - ')[0];
-                }
-                
-                const quantity = parseInt(quantitySelect.value);
-                const totalCaffeine = caffeineAmount * quantity;
-                
-                const now = new Date();
-                const consumptionDate = new Date(now);
-                
-                if (daySelect.value === 'tomorrow') {
-                    consumptionDate.setDate(consumptionDate.getDate() + 1);
-                }
-                
-                const [hours, minutes] = timeSelect.value.split(':');
-                consumptionDate.setHours(parseInt(hours), parseInt(minutes), 0, 0);
-                
-                const drink = {
-                    id: Date.now(),
-                    name: drinkName,
-                    caffeine: caffeineAmount,
-                    quantity: quantity,
-                    totalCaffeine: totalCaffeine,
-                    time: consumptionDate.getTime(),
-                    timeString: this.formatTime(consumptionDate)
-                };
-                
-                this.drinks.push(drink);
-                this.drinks.sort((a, b) => b.time - a.time);
-                
-                this.saveToStorage();
-                this.updateResults();
-                this.updateChart();
-                this.renderDrinkHistory();
-                
-                if (drinkSelect.value === 'custom') {
-                    document.getElementById('customAmount').value = '';
-                }
-                
-                this.animateAddition();
-            }
+  <button class="fab" id="fab" aria-label="Add a drink">
+    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
+  </button>
 
-            removeDrink(drinkId) {
-                this.drinks = this.drinks.filter(d => d.id !== drinkId);
-                this.saveToStorage();
-                this.updateResults();
-                this.updateChart();
-                this.renderDrinkHistory();
-            }
+  <!-- Add / edit drink -->
+  <dialog id="entryDialog" class="sheet" aria-labelledby="entryTitle">
+    <div class="sheet-head">
+      <button class="icon-btn" id="entryBack" aria-label="Back" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg>
+      </button>
+      <h2 id="entryTitle">Add a drink</h2>
+      <button class="icon-btn" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M18.3 5.7 16.9 4.3 12 9.2 7.1 4.3 5.7 5.7l4.9 4.9-4.9 4.9 1.4 1.4 4.9-4.9 4.9 4.9 1.4-1.4-4.9-4.9z"/></svg>
+      </button>
+    </div>
 
-            calculateCaffeineAtTime(drink, targetTime) {
-                const hoursElapsed = (targetTime - drink.time) / (1000 * 60 * 60);
-                if (hoursElapsed < 0) return 0;
-                
-                const halfLife = 5;
-                const halfLivesElapsed = hoursElapsed / halfLife;
-                return drink.totalCaffeine * Math.pow(0.5, halfLivesElapsed);
-            }
+    <div id="pickView" class="sheet-body">
+      <div class="search">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5Zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Z"/></svg>
+        <input type="search" id="search" placeholder="Search drinks" autocomplete="off" aria-label="Search drinks">
+      </div>
+      <div class="cats" id="cats" role="tablist" aria-label="Categories"></div>
+      <ul class="drinks" id="drinks"></ul>
+      <p class="empty" id="drinksEmpty" hidden>No matches. Try a custom drink.</p>
+      <p class="muted small">Values are typical amounts and vary by brand, size and brew. You can change the mg before adding.</p>
+      <button class="btn wide" id="customBtn">+ Custom drink</button>
+    </div>
 
-            updateResults() {
-                const now = new Date();
-                const startOfDay = new Date(now);
-                startOfDay.setHours(0, 0, 0, 0);
-                const endOfDay = new Date(now);
-                endOfDay.setHours(23, 59, 59, 999);
-                
-                const todaysDrinks = this.drinks.filter(d => 
-                    d.time >= startOfDay.getTime() && d.time <= endOfDay.getTime()
-                );
-                const totalToday = todaysDrinks.reduce((sum, d) => sum + d.totalCaffeine, 0);
-                
-                let currentCaffeine = 0;
-                this.drinks.forEach(drink => {
-                    currentCaffeine += this.calculateCaffeineAtTime(drink, now.getTime());
-                });
-                
-                const sleepTimeSelect = document.getElementById('sleepTime');
-                const [sleepHours, sleepMinutes] = sleepTimeSelect.value.split(':');
-                const sleepTime = new Date(now);
-                sleepTime.setHours(parseInt(sleepHours), parseInt(sleepMinutes), 0, 0);
-                
-                if (sleepTime < now) {
-                    sleepTime.setDate(sleepTime.getDate() + 1);
-                }
-                
-                let sleepCaffeine = 0;
-                this.drinks.forEach(drink => {
-                    sleepCaffeine += this.calculateCaffeineAtTime(drink, sleepTime.getTime());
-                });
-                
-                document.getElementById('totalConsumed').textContent = Math.round(totalToday);
-                document.getElementById('currentCaffeine').textContent = Math.round(currentCaffeine);
-                document.getElementById('sleepCaffeine').textContent = Math.round(sleepCaffeine);
-                
-                this.updateCardColors(totalToday, currentCaffeine, sleepCaffeine);
-                this.updateWarningMessage(totalToday, sleepCaffeine);
-                
-                document.querySelectorAll('.result-card').forEach(card => {
-                    card.classList.add('updating');
-                    setTimeout(() => card.classList.remove('updating'), 1000);
-                });
-            }
+    <form id="formView" class="sheet-body" hidden novalidate>
+      <label class="field">
+        <span>Name</span>
+        <input id="fName" required maxlength="60" placeholder="e.g. Oat flat white" autocomplete="off">
+      </label>
+      <div class="row2">
+        <label class="field">
+          <span>Caffeine per serving</span>
+          <div class="suffix"><input id="fMg" type="number" inputmode="decimal" min="0" max="2000" step="any" required><em>mg</em></div>
+        </label>
+        <div class="field">
+          <span id="qtyLabel">Servings</span>
+          <div class="stepper" role="group" aria-labelledby="qtyLabel">
+            <button type="button" id="qtyMinus" aria-label="Fewer servings">−</button>
+            <output id="fQty">1</output>
+            <button type="button" id="qtyPlus" aria-label="More servings">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <span>When</span>
+        <div class="when" id="whenChips">
+          <button type="button" data-ago="0">Now</button>
+          <button type="button" data-ago="15">15 min ago</button>
+          <button type="button" data-ago="30">30 min ago</button>
+          <button type="button" data-ago="60">1 h ago</button>
+          <button type="button" data-ago="120">2 h ago</button>
+        </div>
+        <input id="fTime" type="datetime-local" required aria-label="Date and time">
+      </div>
+      <label class="check" id="saveMineRow">
+        <input type="checkbox" id="fSaveMine">
+        <span>Save to My drinks</span>
+      </label>
+      <p class="total">Total: <strong id="fTotal">0 mg</strong></p>
+      <p class="form-warn" id="fWarn" hidden></p>
+      <p class="form-error" id="fError" hidden></p>
+      <div class="actions">
+        <button type="button" class="btn danger" id="fDelete" hidden>Delete</button>
+        <button type="submit" class="btn primary" id="fSubmit">Add</button>
+      </div>
+    </form>
+  </dialog>
 
-            updateCardColors(total, current, sleep) {
-                const totalCard = document.getElementById('totalCard');
-                const currentCard = document.getElementById('currentCard');
-                const sleepCard = document.getElementById('sleepCard');
-                
-                totalCard.className = 'result-card';
-                currentCard.className = 'result-card';
-                sleepCard.className = 'result-card';
-                
-                if (total <= 200) {
-                    totalCard.classList.add('safe-green');
-                    currentCard.classList.add('safe-green');
-                } else if (total <= 300) {
-                    totalCard.classList.add('safe-blue');
-                    currentCard.classList.add('safe-blue');
-                } else if (total <= 400) {
-                    totalCard.classList.add('warning-orange');
-                    currentCard.classList.add('warning-orange');
-                } else {
-                    totalCard.classList.add('danger-red');
-                    currentCard.classList.add('danger-red');
-                }
-                
-                if (sleep <= 25) {
-                    sleepCard.classList.add('safe-green');
-                } else if (sleep <= 50) {
-                    sleepCard.classList.add('safe-blue');
-                } else if (sleep <= 100) {
-                    sleepCard.classList.add('warning-orange');
-                } else {
-                    sleepCard.classList.add('danger-red');
-                }
-            }
+  <!-- Settings -->
+  <dialog id="settingsDialog" class="sheet" aria-labelledby="settingsTitle">
+    <div class="sheet-head">
+      <h2 id="settingsTitle">Settings</h2>
+      <button class="icon-btn" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M18.3 5.7 16.9 4.3 12 9.2 7.1 4.3 5.7 5.7l4.9 4.9-4.9 4.9 1.4 1.4 4.9-4.9 4.9 4.9 1.4-1.4-4.9-4.9z"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <label class="field">
+        <span>Bedtime</span>
+        <input type="time" id="sBed" required>
+      </label>
+      <div class="field">
+        <span>Daily limit</span>
+        <div class="when" id="limitChips">
+          <button type="button" data-limit="400">400 mg (adults)</button>
+          <button type="button" data-limit="200">200 mg (pregnant)</button>
+        </div>
+        <div class="suffix"><input type="number" id="sLimit" inputmode="numeric" min="25" max="2000" step="5" aria-label="Daily limit in mg"><em>mg</em></div>
+      </div>
+      <label class="field">
+        <span>Sleep level: aim to be below this at bedtime</span>
+        <div class="suffix"><input type="number" id="sThr" inputmode="numeric" min="5" max="400" step="5"><em>mg</em></div>
+      </label>
+      <label class="field">
+        <span>Caffeine half-life: <strong id="hlOut">5 h</strong></span>
+        <input type="range" id="sHl" min="2" max="10" step="0.5">
+        <small class="muted">Most adults are 4 to 6 hours. Smokers tend to be faster. Pregnancy, some medications and the contraceptive pill can make it much slower.</small>
+      </label>
+      <div class="field">
+        <span>Clock</span>
+        <div class="seg" role="group" aria-label="Clock format" id="clockSeg">
+          <button type="button" data-clock="auto">Auto</button>
+          <button type="button" data-clock="24">24 h</button>
+          <button type="button" data-clock="12">12 h</button>
+        </div>
+      </div>
+      <hr>
+      <div class="field">
+        <span>Your data</span>
+        <small class="muted">Everything stays on this device. Nothing is uploaded.</small>
+        <div class="btn-row">
+          <button type="button" class="btn" id="exportBtn">Export backup</button>
+          <button type="button" class="btn" id="importBtn">Import backup</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
+        <button type="button" class="btn danger wide" id="clearBtn">Delete all data</button>
+      </div>
+    </div>
+  </dialog>
 
-            updateWarningMessage(total, sleep) {
-                const warningDiv = document.getElementById('warningMessage');
-                warningDiv.className = 'warning-message';
-                
-                if (total > 400 || sleep > 100) {
-                    warningDiv.classList.add('warning-alert');
-                    warningDiv.innerHTML = `
-                        <span>⚠️</span>
-                        <span>${total > 400 ? 
-                            `Exceeded daily limit! You've consumed ${Math.round(total)}mg (FDA recommends max 400mg).` : 
-                            `High caffeine at bedtime! Projected ${Math.round(sleep)}mg at sleep (recommended <50mg).`}</span>
-                    `;
-                } else if (total > 300 || sleep > 50) {
-                    warningDiv.classList.add('warning-caution');
-                    warningDiv.innerHTML = `
-                        <span>⚡</span>
-                        <span>${total > 300 ? 
-                            `Approaching daily limit. You've consumed ${Math.round(total)}mg of 400mg recommended.` : 
-                            `Moderate caffeine at bedtime. Consider earlier consumption for better sleep.`}</span>
-                    `;
-                } else {
-                    warningDiv.classList.add('warning-info');
-                    warningDiv.innerHTML = `
-                        <span>💡</span>
-                        <span>You're within safe caffeine limits. The FDA recommends up to 400mg per day for healthy adults.</span>
-                    `;
-                }
-            }
+  <!-- About -->
+  <dialog id="aboutDialog" class="sheet" aria-labelledby="aboutTitle">
+    <div class="sheet-head">
+      <h2 id="aboutTitle">How this works</h2>
+      <button class="icon-btn" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M18.3 5.7 16.9 4.3 12 9.2 7.1 4.3 5.7 5.7l4.9 4.9-4.9 4.9 1.4 1.4 4.9-4.9 4.9 4.9 1.4-1.4-4.9-4.9z"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body prose">
+      <p>Each drink is absorbed over roughly the first 45 minutes, then cleared at a steady rate set by your half-life. With a 5 hour half-life, half of it is gone after 5 hours and three quarters after 10.</p>
+      <p>The total in your system is every drink's remaining amount added together. Drinks logged in the future count as planned and show up on the timeline.</p>
+      <p><strong>Daily limit.</strong> The NHS, EFSA and FDA put the safe amount for most healthy adults at up to 400 mg a day, and 200 mg a day if you're pregnant or breastfeeding. EFSA also suggests no more than 200 mg in one go.</p>
+      <p><strong>Sleep.</strong> Caffeine late in the day can make it harder to fall asleep and lighten your sleep even if you don't notice. Aiming to be under about 50 mg at bedtime is a sensible target, but some people are more sensitive.</p>
+      <p>This is a rough model. Body weight, genetics, liver function, medication and other things all change how fast you clear caffeine. Don't use it to make medical decisions.</p>
+    </div>
+  </dialog>
 
-            updateChart() {
-                const ctx = document.getElementById('caffeineChart').getContext('2d');
-                const now = new Date();
-                const startTime = now.getTime() - (6 * 60 * 60 * 1000);
-                const endTime = now.getTime() + (30 * 60 * 60 * 1000);
-                
-                const timePoints = [];
-                const timeLabels = [];
-                for (let t = startTime; t <= endTime; t += 30 * 60 * 1000) {
-                    timePoints.push(t);
-                    const date = new Date(t);
-                    const hours = date.getHours();
-                    const ampm = hours >= 12 ? 'PM' : 'AM';
-                    const displayHours = hours === 0 ? 12 : hours > 12 ? hours - 12 : hours;
-                    timeLabels.push(`${displayHours}${ampm}`);
-                }
-                
-                const datasets = [];
-                
-                const totalData = timePoints.map(t => {
-                    let total = 0;
-                    this.drinks.forEach(drink => {
-                        total += this.calculateCaffeineAtTime(drink, t);
-                    });
-                    return Math.round(total);
-                });
-                
-                datasets.push({
-                    label: 'Total Caffeine',
-                    data: totalData,
-                    borderColor: 'rgb(102, 126, 234)',
-                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
-                    borderWidth: 3,
-                    tension: 0.4,
-                    fill: true
-                });
-                
-                this.drinks.forEach((drink, index) => {
-                    const drinkData = timePoints.map(t => {
-                        return Math.round(this.calculateCaffeineAtTime(drink, t));
-                    });
-                    
-                    const hue = (index * 360 / this.drinks.length) % 360;
-                    datasets.push({
-                        label: `${drink.name} (${drink.timeString})`,
-                        data: drinkData,
-                        borderColor: `hsl(${hue}, 70%, 50%)`,
-                        backgroundColor: `hsla(${hue}, 70%, 50%, 0.1)`,
-                        borderWidth: 2,
-                        borderDash: [5, 5],
-                        tension: 0.4,
-                        fill: false
-                    });
-                });
-                
-                const limitData = new Array(timePoints.length).fill(400);
-                const sleepWarningData = new Array(timePoints.length).fill(100);
-                const sleepSafeData = new Array(timePoints.length).fill(50);
-                
-                datasets.push({
-                    label: 'FDA Daily Limit (400mg)',
-                    data: limitData,
-                    borderColor: 'rgb(245, 101, 101)',
-                    borderWidth: 2,
-                    borderDash: [10, 5],
-                    pointRadius: 0,
-                    fill: false
-                });
-                
-                datasets.push({
-                    label: 'Sleep Warning (100mg)',
-                    data: sleepWarningData,
-                    borderColor: 'rgb(237, 137, 54)',
-                    borderWidth: 2,
-                    borderDash: [10, 5],
-                    pointRadius: 0,
-                    fill: false
-                });
-                
-                datasets.push({
-                    label: 'Sleep Safe (50mg)',
-                    data: sleepSafeData,
-                    borderColor: 'rgb(72, 187, 120)',
-                    borderWidth: 2,
-                    borderDash: [10, 5],
-                    pointRadius: 0,
-                    fill: false
-                });
-                
-                if (this.chart) {
-                    this.chart.destroy();
-                }
-                
-                this.chart = new Chart(ctx, {
-                    type: 'line',
-                    data: {
-                        labels: timeLabels,
-                        datasets: datasets
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: {
-                                display: false
-                            },
-                            tooltip: {
-                                mode: 'index',
-                                intersect: false,
-                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
-                                padding: 12,
-                                titleFont: {
-                                    size: 14
-                                },
-                                bodyFont: {
-                                    size: 12
-                                },
-                                callbacks: {
-                                    label: function(context) {
-                                        return context.dataset.label + ': ' + context.parsed.y + 'mg';
-                                    }
-                                }
-                            }
-                        },
-                        scales: {
-                            x: {
-                                display: true,
-                                grid: {
-                                    color: 'rgba(0, 0, 0, 0.05)'
-                                },
-                                ticks: {
-                                    maxTicksLimit: 12,
-                                    font: {
-                                        size: 11
-                                    }
-                                }
-                            },
-                            y: {
-                                display: true,
-                                beginAtZero: true,
-                                grid: {
-                                    color: 'rgba(0, 0, 0, 0.05)'
-                                },
-                                ticks: {
-                                    font: {
-                                        size: 11
-                                    },
-                                    callback: function(value) {
-                                        return value + 'mg';
-                                    }
-                                }
-                            }
-                        }
-                    }
-                });
-                
-                datasets.forEach((dataset, index) => {
-                    if (this.hiddenDatasets.has(index)) {
-                        this.chart.setDatasetVisibility(index, false);
-                    }
-                });
-                
-                this.updateCustomLegend(datasets);
-            }
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toastMsg"></span>
+    <button id="toastUndo" class="toast-btn" hidden>Undo</button>
+  </div>
 
-            updateCustomLegend(datasets) {
-                const legendContainer = document.getElementById('customLegend');
-                legendContainer.innerHTML = '';
-                
-                datasets.forEach((dataset, index) => {
-                    const legendItem = document.createElement('div');
-                    legendItem.className = 'legend-item';
-                    if (this.hiddenDatasets.has(index)) {
-                        legendItem.classList.add('hidden');
-                    }
-                    
-                    const colorBox = document.createElement('div');
-                    colorBox.className = 'legend-color';
-                    colorBox.style.backgroundColor = dataset.borderColor;
-                    if (dataset.borderDash) {
-                        colorBox.style.border = `1px dashed ${dataset.borderColor}`;
-                        colorBox.style.backgroundColor = 'transparent';
-                    }
-                    
-                    const label = document.createElement('span');
-                    label.textContent = dataset.label;
-                    
-                    legendItem.appendChild(colorBox);
-                    legendItem.appendChild(label);
-                    
-                    legendItem.addEventListener('click', () => {
-                        const isVisible = this.chart.isDatasetVisible(index);
-                        this.chart.setDatasetVisibility(index, !isVisible);
-                        
-                        if (!isVisible) {
-                            this.hiddenDatasets.delete(index);
-                            legendItem.classList.remove('hidden');
-                        } else {
-                            this.hiddenDatasets.add(index);
-                            legendItem.classList.add('hidden');
-                        }
-                        
-                        this.chart.update();
-                    });
-                    
-                    legendContainer.appendChild(legendItem);
-                });
-            }
-
-            renderDrinkHistory() {
-                const historyContainer = document.getElementById('drinkHistory');
-                
-                if (this.drinks.length === 0) {
-                    historyContainer.innerHTML = '<p style="color: #a0aec0; text-align: center; padding: 20px;">No drinks added yet. Add your first drink to start tracking!</p>';
-                    return;
-                }
-                
-                historyContainer.innerHTML = '';
-                
-                this.drinks.forEach(drink => {
-                    const drinkItem = document.createElement('div');
-                    drinkItem.className = 'drink-item';
-                    
-                    drinkItem.innerHTML = `
-                        <div class="drink-info">
-                            <div class="drink-name">${drink.name} ${drink.quantity > 1 ? `x${drink.quantity}` : ''}</div>
-                            <div class="drink-details">${drink.totalCaffeine}mg • ${drink.timeString}</div>
-                        </div>
-                        <button class="btn btn-danger" onclick="calculator.removeDrink(${drink.id})">Remove</button>
-                    `;
-                    
-                    historyContainer.appendChild(drinkItem);
-                });
-            }
-
-            formatTime(date) {
-                const options = {
-                    weekday: 'short',
-                    hour: 'numeric',
-                    minute: '2-digit',
-                    hour12: true
-                };
-                return date.toLocaleString('en-US', options);
-            }
-
-            reset() {
-                if (confirm('Are you sure you want to reset all data? This cannot be undone.')) {
-                    this.drinks = [];
-                    this.hiddenDatasets.clear();
-                    localStorage.removeItem('caffeineCalculatorData');
-                    this.updateResults();
-                    this.updateChart();
-                    this.renderDrinkHistory();
-                }
-            }
-
-            saveToStorage() {
-                const data = {
-                    drinks: this.drinks,
-                    sleepTime: document.getElementById('sleepTime').value
-                };
-                localStorage.setItem('caffeineCalculatorData', JSON.stringify(data));
-            }
-
-            loadFromStorage() {
-                const stored = localStorage.getItem('caffeineCalculatorData');
-                if (stored) {
-                    try {
-                        const data = JSON.parse(stored);
-                        this.drinks = data.drinks || [];
-                        if (data.sleepTime) {
-                            document.getElementById('sleepTime').value = data.sleepTime;
-                        }
-                    } catch (e) {
-                        console.error('Failed to load data:', e);
-                    }
-                }
-            }
-
-            startAutoUpdate() {
-                this.updateInterval = setInterval(() => {
-                    this.updateResults();
-                }, 60000);
-            }
-
-            animateAddition() {
-                const cards = document.querySelectorAll('.result-card');
-                cards.forEach(card => {
-                    card.style.transform = 'scale(1.05)';
-                    setTimeout(() => {
-                        card.style.transform = 'scale(1)';
-                    }, 300);
-                });
-            }
-        }
-
-        const calculator = new CaffeineCalculator();
-    </script>
+  <script src="app.js"></script>
 </body>
 </html>
